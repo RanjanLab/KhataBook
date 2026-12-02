@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+  <title>उधार खाता - डिजिटल बहीखाता</title>
+  <meta name="theme-color" content="#1d4ed8">
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #eff6ff;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 94px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .hide {
+      display: none !important;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Professional Splash Screen */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(155deg, var(--primary-dark) 0%, var(--primary) 58%, #2563eb 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 48px 24px 36px 24px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .splash-screen.fade-out {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .splash-top-spacer {
+      height: 12px;
+    }
+
+    .splash-center {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .splash-logo-wrap {
+      width: 88px;
+      height: 88px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.28);
+      animation: pulseLogo 2s ease-in-out infinite;
+      margin-bottom: 18px;
+    }
+
+    .splash-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+    }
+
+    .splash-subtitle {
+      margin: 6px 0 0 0;
+      font-size: 14px;
+      color: #dbeafe;
+      font-weight: 500;
+    }
+
+    .splash-bottom {
+      width: 100%;
+      max-width: 280px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .splash-bar-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .splash-bar-fill {
+      width: 45%;
+      height: 100%;
+      border-radius: 999px;
+      background: #ffffff;
+      animation: splashSlide 1.15s ease-in-out infinite;
+    }
+
+    .splash-status {
+      font-size: 13px;
+      font-weight: 600;
+      color: #eff6ff;
+    }
+
+    @keyframes pulseLogo {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.03); }
+    }
+
+    @keyframes splashSlide {
+      0% { transform: translateX(-110%); }
+      50% { transform: translateX(130%); }
+      100% { transform: translateX(-110%); }
+    }
+
+    /* Install Banner */
+    .install-banner {
+      background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+
+    .install-btn {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Auth Card */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .auth-card {
+      width: 100%;
+      background: var(--card);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    .brand-box {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 11px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 2.5px solid transparent;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      margin-bottom: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .input-row .input-control {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
+    .otp-box {
+      background: #f8fafc;
+      text-align: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 6px;
+      color: var(--success);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25);
+    }
+
+    .btn-otp {
+      width: auto;
+      padding: 0 16px;
+      font-size: 13px;
+      border-radius: 12px;
+      background: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .btn-success {
+      background: var(--success);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.22);
+    }
+
+    /* Dashboard Header & Due Card */
+    .top-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px 20px 64px 20px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .greet-small {
+      font-size: 12.5px;
+      color: #bfdbfe;
+      margin: 0;
+    }
+
+    .user-name {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 2px 0 0 0;
+    }
+
+    .khata-subtitle {
+      font-size: 13px;
+      font-weight: 600;
+      color: #dbeafe;
+      margin: 3px 0 0 0;
+    }
+
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .due-card-wrap {
+      padding: 0 16px;
+      margin-top: -42px;
+    }
+
+    .due-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .due-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .due-amount {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--danger);
+      margin: 4px 0 0 0;
+    }
+
+    .due-icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Section Header */
+    .section-bar {
+      padding: 20px 18px 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .show-all-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Entry Cards */
+    .entries-list {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-card {
+      background: var(--card);
+      border-radius: 15px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    .entry-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .entry-top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .customer-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-udhar {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .badge-paid {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .entry-desc {
+      margin: 6px 0 4px 0;
+      font-size: 13px;
+      color: #475569;
+      word-break: break-word;
+    }
+
+    .entry-date {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .entry-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .entry-amt {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .amt-udhar {
+      color: var(--danger);
+    }
+
+    .amt-paid {
+      color: var(--success);
+    }
+
+    .entry-bal {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 14px;
+      background: var(--card);
+      border-radius: 15px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+      z-index: 30;
+    }
+
+    .bottom-bar-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Subpage: All Udhar */
+    .subpage-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .subpage-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .subpage-sub {
+      margin: 1px 0 0 0;
+      font-size: 11.5px;
+      color: #bfdbfe;
+    }
+
+    /* Modal - Keyboard Safe & Clear */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+      transition: align-items 0.2s ease, padding-top 0.2s ease;
+    }
+
+    .modal-backdrop.keyboard-open {
+      align-items: flex-start;
+      padding-top: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+      animation: modalPop 0.2s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-x {
+      background: #f1f5f9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 20px;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Loader Overlay ("कृपया प्रतीक्षा करें...") */
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .loader-box {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 22px 26px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-width: 210px;
+    }
+
+    .spinner-ring {
+      width: 38px;
+      height: 38px;
+      border: 4px solid #dbeafe;
+      border-top-color: var(--primary);
+      border-right-color: var(--primary-dark);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .loader-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .loader-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: -6px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- प्रोफ़ेशनल स्प्लैश स्क्रीन -->
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-top-spacer"></div>
+
+    <div class="splash-center">
+      <div class="splash-logo-wrap">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          <line x1="8" y1="7" x2="16" y2="7"></line>
+          <line x1="8" y1="11" x2="14" y2="11"></line>
+        </svg>
+      </div>
+      <h1 class="splash-title">उधार खाता</h1>
+      <p class="splash-subtitle">आपका डिजिटल बहीखाता और हिसाब ऐप</p>
+    </div>
+
+    <div class="splash-bottom">
+      <div class="splash-bar-track">
+        <div class="splash-bar-fill"></div>
+      </div>
+      <div id="splashStatusText" class="splash-status">कृपया प्रतीक्षा करें... विवरण सिंक हो रहा है</div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- PWA Install Banner -->
+    <div id="installBanner" class="install-banner hide">
+      <span>ऐप को फ़ोन की होम स्क्रीन पर इंस्टॉल करें</span>
+      <button id="installBtn" class="install-btn">इंस्टॉल करें</button>
+    </div>
+
+    <!-- AUTH SECTION -->
+    <div id="authSection" class="auth-wrapper hide">
+      <div class="auth-card">
+        <div class="brand-box">
+          <div class="brand-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <h1 class="brand-title">उधार खाता</h1>
+          <p class="brand-sub">अपना उधार और भुगतान हिसाब डिजिटल रखें</p>
+        </div>
+
+        <div class="tabs">
+          <button onclick="switchAuthTab('login')" id="tabLogin" class="tab-btn active">लॉगिन</button>
+          <button onclick="switchAuthTab('register')" id="tabRegister" class="tab-btn">पंजीकरण</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginForm">
+          <label class="field-label">मोबाइल नंबर</label>
+          <div class="input-row">
+            <input type="tel" id="loginMobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" class="input-control">
+            <button onclick="generateAutoOtp()" id="getOtpBtn" class="btn btn-otp">ओटीपी लें</button>
+          </div>
+
+          <label class="field-label">ऑटो-फ़िल्ड ओटीपी</label>
+          <input type="text" id="loginOtp" readonly placeholder="----" class="input-control otp-box">
+
+          <button onclick="handleLogin()" class="btn btn-primary">लॉगिन करें</button>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerForm" class="hide">
+          <label class="field-label">पूरा नाम</label>
+          <input type="text" id="regName" placeholder="अपना पूरा नाम लिखें" class="input-control">
+
+          <label class="field-label">मोबाइल नंबर</label>
+          <input type="tel" id="regMobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" class="input-control">
+
+          <button onclick="handleRegister()" class="btn btn-success">पंजीकरण करें</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN DASHBOARD PAGE -->
+    <div id="dashboardPage" class="hide">
+      <header class="top-header">
+        <div>
+          <p class="greet-small">नमस्ते,</p>
+          <h2 id="userNameDisplay" class="user-name">उपयोगकर्ता</h2>
+          <p class="khata-subtitle">खाता: Ratnesh ki Dukaan</p>
+        </div>
+        <button onclick="logout()" class="logout-btn" title="लॉगआउट">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Total Due Card -->
+      <div class="due-card-wrap">
+        <div class="due-card">
+          <div>
+            <p class="due-label">कुल बकाया (Total Due)</p>
+            <h1 id="totalDueAmount" class="due-amount">₹ 0</h1>
+          </div>
+          <div class="due-icon-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Entries + Show All -->
+      <div class="section-bar">
+        <h3 class="section-title">सभी एंट्री</h3>
+        <button onclick="openAllUdharPage()" class="show-all-btn">
+          <span>सभी देखें</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div id="entriesContainer" class="entries-list"></div>
+
+      <!-- Bottom Fixed Bar: उधार जोड़ें (Left) & चुकाया (Right) -->
+      <div class="bottom-bar">
+        <div class="bottom-bar-inner">
+          <button onclick="openModal('UDHAR')" class="btn btn-danger">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span>उधार जोड़ें</span>
+          </button>
+
+          <button onclick="openModal('PAID')" class="btn btn-success">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>चुकाया</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL UDHAR PAGE -->
+    <div id="allUdharPage" class="hide">
+      <div class="subpage-header">
+        <button onclick="closeAllUdharPage()" class="back-btn" title="वापस जाएं">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <div>
+          <h2 class="subpage-title">सभी उधार</h2>
+          <p class="subpage-sub">पूरा उधार रिकॉर्ड (भारतीय समय)</p>
+        </div>
+      </div>
+
+      <div id="allUdharContainer" class="entries-list" style="padding-top: 14px;"></div>
+    </div>
+  </div>
+
+  <!-- TRANSACTION MODAL -->
+  <div id="txModal" class="modal-backdrop hide">
+    <div id="txModalCard" class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle" class="modal-title">उधार जोड़ें</h3>
+        <button onclick="closeModal()" class="close-x">&times;</button>
+      </div>
+
+      <input type="hidden" id="txType">
+
+      <label class="field-label">राशि (₹)</label>
+      <input type="number" id="txAmount" inputmode="numeric" placeholder="0" class="input-control">
+
+      <label class="field-label">विवरण / नोट</label>
+      <input type="text" id="txDesc" placeholder="क्या सामान लिया या भुगतान का विवरण" class="input-control">
+
+      <button onclick="submitTransaction()" id="saveTxBtn" class="btn btn-danger">एंट्री सहेजें</button>
+    </div>
+  </div>
+
+  <!-- LOADING / SYNC OVERLAY -->
+  <div id="loadingOverlay" class="loader-overlay hide">
+    <div class="loader-box">
+      <div class="spinner-ring"></div>
+      <div id="loaderMessage" class="loader-text">कृपया प्रतीक्षा करें...</div>
+      <div id="loaderSubMessage" class="loader-sub">विवरण सिंक हो रहा है</div>
+    </div>
+  </div>
+
+  <script>
+    // APNA DEPLOYED GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN
+    const API_URL = "https://script.google.com/macros/s/AKfycbxGKDsRdtgXLqcGoGrr_zb8B6XFoTvXIVcXauhWBZTSndy9cxWelhCG2LeDiGk71fEb/exec";
+
+    let currentUser = JSON.parse(localStorage.getItem('udhar_user')) || null;
+    let allTransactions = [];
+
+    // Single-file PWA Manifest & Service Worker
+    (function setupPWA() {
+      const manifest = {
+        name: "उधार खाता - डिजिटल बहीखाता",
+        short_name: "उधार खाता",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#f1f5f9",
+        theme_color: "#1d4ed8",
+        icons: [{
+          src: "https://cdn-icons-png.flaticon.com/512/2830/2830284.png",
+          sizes: "512x512",
+          type: "image/png"
+        }]
+      };
+      const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(mBlob);
+      document.head.appendChild(link);
+
+      if ('serviceWorker' in navigator) {
+        const sw = `
+          self.addEventListener('install', () => self.skipWaiting());
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => new Response("ऑफ़लाइन")));
+          });
+        `;
+        const swBlob = new Blob([sw], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.remove('hide');
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installBanner').classList.add('hide');
+      }
+      deferredPrompt = null;
+    });
+
+    // Keyboard visibility handling so modal card stays clearly visible
+    (function setupKeyboardAdjust() {
+      const modalBackdrop = document.getElementById('txModal');
+      const modalCard = document.getElementById('txModalCard');
+      const initialHeight = window.innerHeight;
+
+      function updateKeyboardState() {
+        const activeEl = document.activeElement;
+        const isInputInModal = activeEl && modalCard.contains(activeEl) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+        const vvHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        const heightShrank = (initialHeight - vvHeight) > 120 || (window.innerHeight < initialHeight * 0.78);
+
+        if (isInputInModal || heightShrank) {
+          modalBackdrop.classList.add('keyboard-open');
+          setTimeout(() => {
+            if (activeEl && activeEl.scrollIntoView) {
+              activeEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+          }, 120);
+        } else {
+          modalBackdrop.classList.remove('keyboard-open');
+        }
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateKeyboardState);
+      }
+      window.addEventListener('resize', updateKeyboardState);
+      document.addEventListener('focusin', updateKeyboardState);
+      document.addEventListener('focusout', () => setTimeout(updateKeyboardState, 150));
+    })();
+
+    // India / Kolkata Date Formatter
+    function formatIST(dateVal) {
+      if (!dateVal) {
+        return new Intl.DateTimeFormat('hi-IN', {
+          timeZone: 'Asia/Kolkata',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        }).format(new Date());
+      }
+
+      const str = String(dateVal).trim();
+      const parsed = new Date(str);
+      if (isNaN(parsed.getTime())) return str;
+
+      return new Intl.DateTimeFormat('hi-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      }).format(parsed);
+    }
+
+    function formatINR(num) {
+      const n = Number(num || 0);
+      return "₹ " + n.toLocaleString('en-IN');
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function hideSplashScreen() {
+      const splash = document.getElementById('splashScreen');
+      if (!splash || splash.classList.contains('hide')) return;
+      splash.classList.add('fade-out');
+      setTimeout(() => {
+        splash.classList.add('hide');
+      }, 360);
+    }
+
+    window.onload = async () => {
+      const splashText = document.getElementById('splashStatusText');
+      if (currentUser) {
+        splashText.textContent = "कृपया प्रतीक्षा करें... आपका खाता और विवरण सिंक हो रहा है";
+        await showDashboard(true);
+        hideSplashScreen();
+      } else {
+        document.getElementById('authSection').classList.remove('hide');
+        splashText.textContent = "कृपया प्रतीक्षा करें... ऐप तैयार हो रहा है";
+        setTimeout(() => {
+          hideSplashScreen();
+        }, 700);
+      }
+    };
+
+    function showLoader(show, msg = "कृपया प्रतीक्षा करें...", subMsg = "विवरण सिंक हो रहा है") {
+      document.getElementById('loaderMessage').textContent = msg;
+      document.getElementById('loaderSubMessage').textContent = subMsg;
+      document.getElementById('loadingOverlay').classList.toggle('hide', !show);
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hide', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hide', isLogin);
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function generateAutoOtp() {
+      const mobile = document.getElementById('loginMobile').value.trim();
+      if (!/^\d{10}$/.test(mobile)) return alert("कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें");
+
+      showLoader(true, "कृपया प्रतीक्षा करें...", "ओटीपी भेजा जा रहा है");
+      try {
+        const res = await callApi({ action: 'send_otp', mobile });
+        showLoader(false);
+
+        if (res.status === 'success') {
+          document.getElementById('loginOtp').value = res.otp;
+        } else {
+          alert(res.message || "ओटीपी प्राप्त नहीं हो सका");
+        }
+      } catch (err) {
+        showLoader(false);
+        alert("नेटवर्क त्रुटि: कृपया पुनः प्रयास करें");
+      }
+    }
+
+    async function handleRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const mobile = document.getElementById('regMobile').value.trim();
+      if (!name || !/^\d{10}$/.test(mobile)) {
+        return alert("कृपया नाम और 10 अंकों का मोबाइल नंबर दर्ज करें");
+      }
+
+      showLoader(true, "कृपया प्रतीक्षा करें...", "खाता पंजीकृत और सिंक हो रहा है");
+      try {
+        const res = await callApi({ action: 'register', name, mobile });
+        showLoader(false);
+
+        if (res.status === 'success') {
+          currentUser = res.user;
+          localStorage.setItem('udhar_user', JSON.stringify(currentUser));
+          await showDashboard(false);
+        } else {
+          alert(res.message || "पंजीकरण सफल नहीं हो सका");
+        }
+      } catch (err) {
+        showLoader(false);
+        alert("नेटवर्क त्रुटि: कृपया पुनः प्रयास करें");
+      }
+    }
+
+    async function handleLogin() {
+      const mobile = document.getElementById('loginMobile').value.trim();
+      const otp = document.getElementById('loginOtp').value.trim();
+      if (!/^\d{10}$/.test(mobile) || !otp) {
+        return alert("कृपया मोबाइल नंबर दर्ज करें और ओटीपी लें");
+      }
+
+      showLoader(true, "कृपया प्रतीक्षा करें...", "लॉगिन और विवरण सिंक हो रहा है");
+      try {
+        const res = await callApi({ action: 'login', mobile, otp });
+        showLoader(false);
+
+        if (res.status === 'success') {
+          currentUser = res.user;
+          localStorage.setItem('udhar_user', JSON.stringify(currentUser));
+          await showDashboard(false);
+        } else {
+          alert(res.message || "लॉगिन सफल नहीं हो सका");
+        }
+      } catch (err) {
+        showLoader(false);
+        alert("नेटवर्क त्रुटि: कृपया पुनः प्रयास करें");
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('udhar_user');
+      location.reload();
+    }
+
+    async function showDashboard(isInitialSplash = false) {
+      document.getElementById('authSection').classList.add('hide');
+      document.getElementById('allUdharPage').classList.add('hide');
+      document.getElementById('dashboardPage').classList.remove('hide');
+      document.getElementById('userNameDisplay').textContent = currentUser.name;
+      await loadDashboardData(!isInitialSplash);
+    }
+
+    async function loadDashboardData(useOverlay = true) {
+      if (useOverlay) {
+        showLoader(true, "कृपया प्रतीक्षा करें...", "डैशबोर्ड विवरण सिंक हो रहा है");
+      }
+      try {
+        const res = await callApi({ action: 'get_dashboard', userId: currentUser.userId });
+        if (useOverlay) showLoader(false);
+
+        if (res.status === 'success') {
+          allTransactions = res.transactions || [];
+          document.getElementById('totalDueAmount').textContent = formatINR(res.totalDue);
+          renderEntries(allTransactions, 'entriesContainer');
+        } else {
+          alert(res.message || "विवरण लोड नहीं हो पाया");
+        }
+      } catch (err) {
+        if (useOverlay) showLoader(false);
+        alert("डेटा सिंक करने में समस्या आई");
+      }
+    }
+
+    function renderEntries(list, containerId) {
+      const container = document.getElementById(containerId);
+      if (!list || list.length === 0) {
+        container.innerHTML = `<div class="empty-state">अभी कोई एंट्री उपलब्ध नहीं है</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const isUdhar = item.type === 'UDHAR';
+        const badgeText = isUdhar ? 'उधार' : 'चुकाया';
+        const hasCustomer = item.customerName && String(item.customerName).trim() !== '';
+        return `
+          <div class="entry-card">
+            <div class="entry-left">
+              <div class="entry-top-row">
+                ${hasCustomer ? `<span class="customer-name">${escapeHtml(item.customerName)}</span>` : ''}
+                <span class="badge ${isUdhar ? 'badge-udhar' : 'badge-paid'}">${badgeText}</span>
+              </div>
+              <p class="entry-desc">${escapeHtml(item.description || '-')}</p>
+              <p class="entry-date">${escapeHtml(formatIST(item.date))}</p>
+            </div>
+            <div class="entry-right">
+              <p class="entry-amt ${isUdhar ? 'amt-udhar' : 'amt-paid'}">
+                ${isUdhar ? '+' : '-'} ${formatINR(item.amount)}
+              </p>
+              <span class="entry-bal">बकाया: ${formatINR(item.balanceAfter)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAllUdharPage() {
+      document.getElementById('dashboardPage').classList.add('hide');
+      document.getElementById('allUdharPage').classList.remove('hide');
+      const onlyUdhar = allTransactions.filter(t => t.type === 'UDHAR');
+      renderEntries(onlyUdhar, 'allUdharContainer');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeAllUdharPage() {
+      document.getElementById('allUdharPage').classList.add('hide');
+      document.getElementById('dashboardPage').classList.remove('hide');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(type) {
+      document.getElementById('txType').value = type;
+      const isUdhar = type === 'UDHAR';
+      document.getElementById('modalTitle').textContent = isUdhar ? 'उधार जोड़ें' : 'भुगतान (चुकाया)';
+      const saveBtn = document.getElementById('saveTxBtn');
+      saveBtn.className = `btn ${isUdhar ? 'btn-danger' : 'btn-success'}`;
+      document.getElementById('txModal').classList.remove('hide');
+      setTimeout(() => {
+        document.getElementById('txAmount').focus();
+      }, 60);
+    }
+
+    function closeModal() {
+      document.getElementById('txModal').classList.remove('keyboard-open');
+      document.getElementById('txModal').classList.add('hide');
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txDesc').value = '';
+    }
+
+    async function submitTransaction() {
+      const type = document.getElementById('txType').value;
+      const amount = document.getElementById('txAmount').value.trim();
+      const description = document.getElementById('txDesc').value.trim();
+
+      if (!amount || Number(amount) <= 0) {
+        return alert("कृपया सही राशि दर्ज करें");
+      }
+
+      closeModal();
+      showLoader(true, "कृपया प्रतीक्षा करें...", "एंट्री सहेजी और सिंक की जा रही है");
+      try {
+        const res = await callApi({
+          action: 'add_transaction',
+          userId: currentUser.userId,
+          customerName: '',
+          description,
+          type,
+          amount
+        });
+
+        if (res.status === 'success') {
+          await loadDashboardData(false);
+          showLoader(false);
+        } else {
+          showLoader(false);
+          alert(res.message || "एंट्री सहेजी नहीं जा सकी");
+        }
+      } catch (err) {
+        showLoader(false);
+        alert("नेटवर्क त्रुटि: कृपया पुनः प्रयास करें");
+      }
+    }
+  </script>
+</body>
+</html>
